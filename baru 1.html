@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Vina Comel 🎉</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* COUNTDOWN SCREEN */
+        #countdown-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; width: 100vw; color: white; text-align: center; padding: 20px;
+            transition: opacity 0.8s ease; position: relative; overflow: hidden;
+            background-color: #0d1b2a;
+            background-image: url('foto-kita.jpg');
+            background-repeat: no-repeat; background-position: center center;
+            background-size: contain; background-attachment: fixed;
+        }
+        #countdown-screen::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55); z-index: 0;
+        }
+        #countdown-screen > * { position: relative; z-index: 1; }
+        #countdown-screen.hidden { opacity: 0; pointer-events: none; }
+
+        .countdown-emoji { font-size: 64px; margin-bottom: 20px; animation: bounce 2s infinite; }
+        .countdown-title { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+        .countdown-subtitle { font-size: 16px; margin-bottom: 40px; opacity: 0.9; }
+        .countdown-box { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .countdown-item {
+            background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px;
+            padding: 20px; min-width: 80px;
+        }
+        .countdown-number { font-size: 48px; font-weight: 800; display: block; }
+        .countdown-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; }
+        .countdown-waiting { margin-top: 40px; font-size: 14px; opacity: 0.7; }
+
+        /* CHAT SCREEN */
+        #chat-screen {
+            display: none; flex-direction: column; height: 100vh; max-width: 500px;
+            margin: 0 auto; background: #0b141a; box-shadow: 0 0 40px rgba(0,0,0,0.3);
+        }
+        #chat-screen.active { display: flex; }
+        .chat-header {
+            background: #1f2c34; padding: 15px 20px; display: flex;
+            align-items: center; gap: 15px; color: white; flex-shrink: 0;
+        }
+        .header-avatar {
+            width: 45px; height: 45px; border-radius: 50%;
+            background: linear-gradient(135deg, #00a884, #25d366);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: bold; flex-shrink: 0;
+        }
+        .header-info h3 { font-size: 16px; margin-bottom: 3px; }
+        .header-status { font-size: 13px; color: #00a884; }
+
+        .chat-body {
+            flex: 1; overflow-y: auto; padding: 20px;
+            display: flex; flex-direction: column; gap: 10px; background: #0b141a;
+        }
+        .chat-body::-webkit-scrollbar { width: 6px; }
+        .chat-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+        .message-row { display: flex; animation: slideIn 0.3s ease; }
+        .message-row.sent { justify-content: flex-end; }
+        .message-row.received { justify-content: flex-start; }
+        .bubble {
+            max-width: 75%; padding: 10px 15px; border-radius: 15px;
+            font-size: 14px; line-height: 1.5; position: relative;
+        }
+        .sent .bubble { background: #005c4b; color: white; border-bottom-right-radius: 5px; }
+        .received .bubble { background: #202c33; color: white; border-bottom-left-radius: 5px; }
+        .bubble .time { font-size: 11px; opacity: 0.6; margin-top: 5px; text-align: right; }
+
+        .typing-row { display: flex; justify-content: flex-start; animation: slideIn 0.3s ease; }
+        .typing-bubble {
+            background: #202c33; padding: 15px 20px; border-radius: 15px;
+            border-bottom-left-radius: 5px; display: flex; gap: 5px;
+        }
+        .typing-dot {
+            width: 8px; height: 8px; background: #8696a0; border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        /* ENDING */
+        #ending-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 100;
+            flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 30px; color: white;
+        }
+        #ending-overlay.active { display: flex; }
+        .ending-btn {
+            margin-top: 30px; padding: 15px 40px; font-size: 18px;
+            background: linear-gradient(135deg, #00a884, #25d366);
+            color: white; border: none; border-radius: 30px;
+            cursor: pointer; font-weight: 600; transition: transform 0.3s;
+        }
+        .ending-btn:hover { transform: scale(1.05); }
+
+        #final-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 200;
+            flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 30px; color: white;
+        }
+        #final-modal.active { display: flex; }
+
+        /* VIDEO */
+        #video-container {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); z-index: 300;
+            flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+        #video-container.active { display: flex; }
+        .video-wrapper {
+            position: relative; width: 100%; max-width: 700px;
+            padding-bottom: 56.25%; height: 0; overflow: hidden;
+            border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-title { color: white; font-size: 28px; margin-bottom: 30px; font-weight: 700; }
+        .close-video-btn {
+            margin-top: 25px; padding: 12px 35px; background: transparent;
+            color: white; border: 2px solid #25d366; border-radius: 25px;
+            cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s;
+        }
+        .close-video-btn:hover { background: #25d366; transform: scale(1.05); }
+
+        /* ANIMATIONS */
+        @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+        @keyframes slideIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes typingBounce { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-10px);opacity:1} }
+
+        /* RESPONSIVE */
+        @media (max-width:768px) {
+            .countdown-title{font-size:26px} .countdown-subtitle{font-size:14px}
+            .countdown-item{padding:15px 12px;min-width:65px} .countdown-number{font-size:36px}
+            .countdown-emoji{font-size:48px} .bubble{max-width:85%;font-size:13.5px}
+            .video-title{font-size:22px}
+        }
+        @media (max-width:480px) {
+            .countdown-box{gap:8px} .countdown-item{min-width:60px;padding:12px 8px}
+            .countdown-number{font-size:28px}
+        }
+        @media (min-width:1200px) {
+            .countdown-title{font-size:36px} .countdown-item{min-width:100px;padding:25px}
+            .countdown-number{font-size:54px}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- COUNTDOWN SCREEN -->
+    <div id="countdown-screen">
+        <div class="countdown-emoji">🎂</div>
+        <div class="countdown-title">Tunggu ya...</div>
+        <div class="countdown-subtitle">Sesuatu yang spesial sedang disiapkan untukmu</div>
+        <div class="countdown-box">
+            <div class="countdown-item"><span class="countdown-number" id="cd-days">00</span><span class="countdown-label">Hari</span></div>
+            <div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Jam</span></div>
+            <div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Menit</span></div>
+            <div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Detik</span></div>
+        </div>
+        <div class="countdown-waiting">⏳ Sabar ya, hampir waktunya...</div>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div id="chat-screen">
+        <div class="chat-header">
+            <div class="header-avatar">V</div>
+            <div class="header-info">
+                <h3>Vina Comel</h3>
+                <div class="header-status" id="header-status">online</div>
+            </div>
+        </div>
+        <div class="chat-body" id="chat-body"></div>
+    </div>
+
+    <!-- ENDING -->
+    <div id="ending-overlay">
+        <h2 style="font-size:48px;margin-bottom:20px">💌</h2>
+        <h2>Pesan sudah selesai dibaca</h2>
+        <p style="margin:20px 0;opacity:0.8">Ada satu hal terakhir untuk kamu...</p>
+        <button class="ending-btn" id="ending-btn">Klik ini ya ❤️</button>
+    </div>
+
+    <!-- FINAL MODAL -->
+    <div id="final-modal">
+        <h2 style="font-size:64px;margin-bottom:20px">🥺❤️</h2>
+        <h2 style="margin-bottom:20px">Ini belum selesai :)</h2>
+        <p style="font-size:18px;line-height:1.8;opacity:0.9">
+            Tunggu sebentar yaaa<br>
+            <strong style="color:#25d366;font-size:20px">bentar aja....</strong><br><br>
+            ada yang spesial lagi. jangan lupa hidupkan suara klik 🔊<br>
+            <strong>.....🎁</strong>
+        </p>
+    </div>
+
+    <!-- VIDEO CONTAINER - GOOGLE DRIVE -->
+    <div id="video-container">
+        <h2 class="video-title">Untuk kamu, Vina... ❤️</h2>
+        <div class="video-wrapper">
+            <iframe id="drive-video" 
+                    src="" 
+                    allow="autoplay; fullscreen" 
+                    allowfullscreen>
+            </iframe>
+        </div>
+        <button class="close-video-btn" onclick="closeVideo()">Tutup</button>
+    </div>
+
+    <script>
+        // ============================================
+        // KONFIGURASI - EDIT DI SINI
+        // ============================================
+        const CONFIG = {
+            herName: 'Vina',
+            specialMoment: 'kita awal bimbel di lantai 2 aula utama',
+            // ⚠️ GANTI DENGAN FILE ID GOOGLE DRIVE KAMU
+            // Contoh: dari link https://drive.google.com/file/d/1N2z2-LmemslwElpB4cIcKhdrn47hqVVa/view?usp=sharing
+            // File ID-nya adalah: 1ABC123xyz
+            driveFileId: '1N2z2-LmemslwElpB4cIcKhdrn47hqVVa'
+        };
+
+        // ============================================
+        // ALUR CHAT - EDIT PESAN DI SINI
+        // ============================================
+        const CHAT_FLOW = [
+            { sender: 'me', text: 'Hai...', delay: 1500, typingDuration: 0 },
+            { sender: 'her', text: 'hloo.....', delay: 2000, typingDuration: 1500 },
+            { sender: 'her', text: 'Ini apaan sih? 😭', delay: 2500, typingDuration: 1800 },
+            { sender: 'me', text: 'Rahasia dulu...', delay: 2000, typingDuration: 0 },
+            { sender: 'me', text: 'kmu lanjut baca aja ya', delay: 1800, typingDuration: 0 },
+            { sender: 'her', text: 'Oke deh... jadi penasaran nih', delay: 2500, typingDuration: 1600 },
+            { sender: 'me', text: 'nungguin yaa..... 🤭', delay: 10000, typingDuration: 0 },
+            { sender: 'her', text: 'y', delay: 2500, typingDuration: 1600 },
+            { sender: 'me', text: 'selamat ulang tahun yaa. terimakasih untuk kehadiranmu selama 21 tahun ini😊', delay: 2000, typingDuration: 0 },
+            { sender: 'her', text: 'Hah? 😳', delay: 2000, typingDuration: 1200 },
+            { sender: 'her', text: 'kmu masih ingat.....', delay: 1500, typingDuration: 1000 },
+            { sender: 'me', text: 'ya ingat lah. kmu kan susah untuk di lupain🤭', delay: 1500, typingDuration: 0 },
+            { sender: 'her', text: 'mksh banyak yaa bestiee. asli ga expect bgt kmu buat kyk gini', delay: 2000, typingDuration: 1500 },
+            { sender: 'her', text: 'Astaga 😭 ini seriusan lucu banget', delay: 3000, typingDuration: 2000 },
+            { sender: 'me', text: 'semoga di umur yang menginjak kepala orang 21 tahun ini. kmu semakin dewasa', delay: 2500, typingDuration: 0 },
+            { sender: 'me', text: 'kmu menjadi orang yang bermanfaat di dunia dan akhirat', delay: 2000, typingDuration: 0 },
+            { sender: 'me', text: 'kmu itu berharga, dan sesuatu yang berharga itu pasti jarang dan spesial', delay: 2500, typingDuration: 0 },
+            { sender: 'me', text: 'kmu itu spesial, spesial di mata orang yang tepat', delay: 3000, typingDuration: 0 },
+            { sender: 'her', text: 'terimakasih doanya harapanya semuanya', delay: 2500, typingDuration: 1800 },
+            { sender: 'her', text: 'semoga kmu juga mendapatkan apa yang kmu doakan.', delay: 2000, typingDuration: 1200 },
+            { sender: 'me', text: 'aku harap aku masih ada di cerita kmu kedepan', delay: 1800, typingDuration: 0 },
+            { sender: 'me', text: 'semoga kita sama sama bahagia', delay: 2000, typingDuration: 0 },
+            { sender: 'her', text: 'aminnn...', delay: 2000, typingDuration: 1400 },
+            { sender: 'her', text: 'terimakasih bayak yaa', delay: 2000, typingDuration: 1500 },
+            { sender: 'her', text: '❤️', delay: 2000, typingDuration: 1500 },
+            { sender: 'me', text: 'ada satu lagi', delay: 3000, typingDuration: 0 },
+            { sender: 'her', text: 'apa?', delay: 3000, typingDuration: 1500 },
+            { sender: 'me', text: '21 tahun yang lalau ada 2 orang yang berharga, yang berjuang agar kamu dilahirkan ke dunia', delay: 3000, typingDuration: 0 },
+            { sender: 'me', text: 'mama kamu. dia orang yang sangat berharga, dia rela meneteskan darah untuk kehadiran kamu di dunia ini', delay: 3000, typingDuration: 0 },
+            { sender: 'me', text: 'satu lagi papa kamu. dia menyayangi kamu, dan menjadikan kamu prioritas pertama di hatinya', delay: 3000, typingDuration: 0 },
+            { sender: 'her', text: 'yahh.... jadi sedih aku', delay: 3000, typingDuration: 1500 },
+            { sender: 'her', text: 'kan jadi nangis nih🥹', delay: 3000, typingDuration: 1500 },
+            { sender: 'me', text: 'setelah ini kamu cium tangan papa dan mama kamu. kamu minta maaf ke mereka atas kesalahan kmu', delay: 3000, typingDuration: 0 },
+            { sender: 'me', text: 'maaf karena udah sangat merepotkan di kehidupan mereka', delay: 3000, typingDuration: 0 },
+            { sender: 'me', text: 'dan juga kmu berterimakasih sama mereka. terimakasih udah menyayangi kmu, mendidik kamu, dan udah memenuhi permintaan kmu apapun itu', delay: 3000, typingDuration: 0 },
+            { sender: 'me', text: 'kmu cium tangan nya kamu peluk mereka ', delay: 3000, typingDuration: 0 },
+            { sender: 'her', text: 'terimakasih ya.... aku terharu bgt', delay: 3000, typingDuration: 2000 },
+            { sender: 'me', text: 'kmu iget paket yang aku kirim ke kamu?', delay: 3000, typingDuration: 0 },
+            { sender: 'her', text: 'iya kenapa?', delay: 3000, typingDuration: 1500 },
+            { sender: 'me', text: 'itu hadiah buat kamu. memang ga seberapa sih, tapi semoga bermanfaat', delay: 3000, typingDuration: 0 },
+            { sender: 'her', text: 'waaaaahhh emang iyaa itu buat akuu?', delay: 3000, typingDuration: 1500 },
+            { sender: 'her', text: 'mkshh banyak lohh kmu udah effort bgt ini', delay: 3000, typingDuration: 1500 },
+            { sender: 'me', text: 'iyaa sama sama. semoga kamu selalu bahagia. selalu tersenyum', delay: 3000, typingDuration: 0 },
+            { sender: 'me', text: '😊', delay: 3000, typingDuration: 0 },
+        ];
+
+        // ============================================
+        // ELEMENT REFERENCES
+        // ============================================
+        const countdownScreen = document.getElementById('countdown-screen');
+        const chatScreen = document.getElementById('chat-screen');
+        const chatBody = document.getElementById('chat-body');
+        const endingOverlay = document.getElementById('ending-overlay');
+        const endingBtn = document.getElementById('ending-btn');
+        const finalModal = document.getElementById('final-modal');
+        const videoContainer = document.getElementById('video-container');
+        const driveVideo = document.getElementById('drive-video');  // ✅ Ganti nama variabel
+        const headerStatus = document.getElementById('header-status');
+
+        let chatStarted = false;
+
+        // ============================================
+        // COUNTDOWN FUNCTION
+        // ============================================
+        function startCountdown() {
+            const target = new Date(2026, 3, 28, 16, 49, 0).getTime();
+            function update() {
+                const now = Date.now(), diff = target - now;
+                if (diff <= 0) {
+                    ['cd-days','cd-hours','cd-minutes','cd-seconds'].forEach(id => document.getElementById(id).textContent = '00');
+                    if (!chatStarted) transitionToChat();
+                    return;
+                }
+                const days = Math.floor(diff/(1000*60*60*24));
+                const hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+                const minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+                const seconds = Math.floor((diff%(1000*60))/1000);
+                document.getElementById('cd-days').textContent = String(days).padStart(2,'0');
+                document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+                document.getElementById('cd-minutes').textContent = String(minutes).padStart(2,'0');
+                document.getElementById('cd-seconds').textContent = String(seconds).padStart(2,'0');
+            }
+            update();
+            setInterval(update, 1000);
+        }
+
+        function transitionToChat() {
+            chatStarted = true;
+            countdownScreen.classList.add('hidden');
+            setTimeout(() => {
+                countdownScreen.style.display = 'none';
+                chatScreen.classList.add('active');
+                startChatSequence();
+            }, 800);
+        }
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'});
+        }
+
+        function createMessageElement(sender, text) {
+            const row = document.createElement('div');
+            row.className = 'message-row ' + (sender==='me'?'sent':'received');
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = text + '<div class="time">' + getCurrentTime() + (sender==='me'?' ✓✓':'') + '</div>';
+            row.appendChild(bubble);
+            return row;
+        }
+
+        function createTypingElement() {
+            const row = document.createElement('div');
+            row.className = 'typing-row';
+            const bubble = document.createElement('div');
+            bubble.className = 'typing-bubble';
+            for(let i=0;i<3;i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                bubble.appendChild(dot);
+            }
+            row.appendChild(bubble);
+            return row;
+        }
+
+        function scrollToBottom() { chatBody.scrollTop = chatBody.scrollHeight; }
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        async function startChatSequence() {
+            for (let msg of CHAT_FLOW) {
+                if (msg.pauseOnly) { await sleep(msg.delay); continue; }
+                await sleep(msg.delay);
+                const typingEl = createTypingElement();
+                chatBody.appendChild(typingEl);
+                headerStatus.textContent = msg.sender==='her'?'sedang mengetik...':'online';
+                scrollToBottom();
+                await sleep(msg.typingDuration);
+                typingEl.remove();
+                const msgEl = createMessageElement(msg.sender, msg.text);
+                chatBody.appendChild(msgEl);
+                headerStatus.textContent = 'online';
+                scrollToBottom();
+                await sleep(200);
+            }
+            await sleep(2000);
+            showEnding();
+        }
+
+        function showEnding() { endingOverlay.classList.add('active'); }
+
+        // ============================================
+        // ENDING & GOOGLE DRIVE VIDEO
+        // ============================================
+        endingBtn.addEventListener('click', () => {
+            endingOverlay.classList.remove('active');
+            finalModal.classList.add('active');
+            
+            setTimeout(() => {
+                finalModal.classList.remove('active');
+                videoContainer.classList.add('active');
+                
+                // ✅ Load video dari Google Drive dengan format /preview
+                const driveUrl = `https://drive.google.com/file/d/${CONFIG.driveFileId}/preview`;
+                driveVideo.src = driveUrl;
+            }, 4000);
+        });
+
+        function closeVideo() {
+            videoContainer.classList.remove('active');
+            driveVideo.src = '';  // ✅ Hentikan video
+        }
+
+        window.addEventListener('DOMContentLoaded', startCountdown);
+    </script>
+</body>
+</html>
